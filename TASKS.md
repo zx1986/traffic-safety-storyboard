@@ -22,7 +22,7 @@
 - [x] 建立無外部相依驗證腳本 [scripts/validate_scripts.py](scripts/validate_scripts.py)，並通過 EP01 驗證
 
 ### Phase 2：劇本審查與後續劇集擴充
-- [ ] 依 [prompts/safety_qa_reviewer.md](prompts/safety_qa_reviewer.md) 完成 EP01 交通安全與適齡審查，確認 `PASS` 後將 `status` 由 `draft` 更新為 `approved`
+- [x] 依 [prompts/safety_qa_reviewer.md](prompts/safety_qa_reviewer.md) 完成 EP01 交通安全與適齡審查，確認 `PASS` 後將 `status` 由 `draft` 更新為 `approved`
 - [ ] 撰寫 EP02（`02_scripts/02_large_vehicle_blind_spots/`）：遠離大車死角與內輪差，同步產出 `script.md`、`shot_manifest.json` 並通過驗證
 - [ ] 撰寫 EP03（`02_scripts/03_parking_lot_safety/`）：停車場防禦性行走，同步產出 `script.md`、`shot_manifest.json` 並通過驗證
 
@@ -37,11 +37,11 @@
   - `03_assets/environments/taiwan_park_sidewalk_v1.png`
 - [ ] 準備共用音訊資產（`03_assets/audio/`）：片頭片尾音效、輕快木琴配樂循環檔
 
-### Phase 4：AI 自動化產製管線（`scripts/build_video_pipeline.py`）
-- [ ] 建立 `scripts/build_video_pipeline.py`，讀取 `shot_manifest.json` 作為 Single Source of Truth
-- [ ] 串接 Google Video AI（如 Veo）批次產出單鏡影片至 `04_output/video_clips/`
-- [ ] 串接語音合成（TTS）與字幕產生，分別輸出至 `04_output/tts/` 與 `04_output/subtitles/`
-- [ ] 透過 FFmpeg 合成影片、配音、配樂與字幕，輸出成片至 `04_output/final/`
+### Phase 4：AI 自動化產製管線（[scripts/build_video_pipeline.py](scripts/build_video_pipeline.py)）
+- [x] 建立 `scripts/build_video_pipeline.py`、[requirements.txt](requirements.txt) 與 [.env.example](.env.example)，支援 `--stage export-flow|subtitles|tts|video|assemble|all`、`--shots`、`--dry-run` 與安全續跑
+- [ ] 安裝本機相依（`brew install ffmpeg`、`pip3 install -r requirements.txt`）並於 `.env` 設定 Google AI Studio `GEMINI_API_KEY`（建議於後台設定 Spend Cap）
+- [ ] 以 Google Flow（消耗 Pro 每月 1,000 點）或 Veo API 產出 EP01 12 鏡影片至 `04_output/video_clips/`
+- [ ] 透過 `--stage tts` 產出 EP01 配音至 `04_output/tts/`，並完成 `--stage assemble` 輸出最終成片至 `04_output/final/EP01-crosswalk.mp4`
 
 ---
 
@@ -57,6 +57,8 @@ traffic-safety-storyboard/
 ├── TASKS.md
 ├── AGENTS.md
 ├── .gitignore
+├── .env.example
+├── requirements.txt
 ├── 01_planning/
 │   ├── style_guide.md
 │   ├── character_bible.md
@@ -81,7 +83,7 @@ traffic-safety-storyboard/
 │   └── safety_qa_reviewer.md
 └── scripts/
     ├── validate_scripts.py
-    └── build_video_pipeline.py        # 規劃中
+    └── build_video_pipeline.py
 ```
 
 ---

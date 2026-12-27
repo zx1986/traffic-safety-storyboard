@@ -19,7 +19,7 @@
 
 | 編號 | 主題資料夾 | 片名 / 教學重點 | 時長 / 鏡頭 | 狀態 | 檔案 |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| EP01 | `02_scripts/01_crosswalk_stop_look_listen/` | 《小小安全偵探：過馬路停看聽》 | 80s / 12 鏡 | `draft`（格式驗證已通過） | [script.md](02_scripts/01_crosswalk_stop_look_listen/script.md) · [shot_manifest.json](02_scripts/01_crosswalk_stop_look_listen/shot_manifest.json) |
+| EP01 | `02_scripts/01_crosswalk_stop_look_listen/` | 《小小安全偵探：過馬路停看聽》 | 80s / 12 鏡 | `approved`（格式與安全審查皆通過） | [script.md](02_scripts/01_crosswalk_stop_look_listen/script.md) · [shot_manifest.json](02_scripts/01_crosswalk_stop_look_listen/shot_manifest.json) |
 | EP02 | `02_scripts/02_large_vehicle_blind_spots/` | 遠離大車死角與內輪差 | — | 規劃中 | 待撰寫 |
 | EP03 | `02_scripts/03_parking_lot_safety/` | 停車場防禦性行走 | — | 規劃中 | 待撰寫 |
 
@@ -33,6 +33,8 @@ traffic-safety-storyboard/
 ├── TASKS.md                           # 專案里程碑、任務清單與三層格式規格
 ├── AGENTS.md                          # Antigravity CLI 核心系統提示詞與工作流規範
 ├── .gitignore                         # 忽略 04_output/ 產製輸出與暫存檔
+├── .env.example                       # Google AI Studio API Key 與模型設定範本
+├── requirements.txt                   # API 階段選用依賴（google-genai）
 ├── 01_planning/                       # 【企劃與視覺聖經】
 │   ├── style_guide.md                 # 統一美術風格、光影、台灣街景元素規範
 │   ├── character_bible.md             # 角色設定（兄妹外型、服裝、書包反光條等）
@@ -57,7 +59,7 @@ traffic-safety-storyboard/
 │   └── safety_qa_reviewer.md          # AI 交通安全與適齡審查提示詞
 └── scripts/                           # 【自動化工具腳本】
     ├── validate_scripts.py            # 檢查 YAML frontmatter、時間軸與 JSON 一致性
-    └── build_video_pipeline.py        # 串接 Google Video AI / TTS / FFmpeg（規劃中）
+    └── build_video_pipeline.py        # 混合產製管線（Google Flow 匯出 / AI Studio API / FFmpeg）
 ```
 
 ---
@@ -96,10 +98,25 @@ git lfs track "03_assets/**/*.png" "03_assets/**/*.wav"
 
 1. 依照 [md_to_json_converter.md](prompts/md_to_json_converter.md)，由 AI Agent 將 `script.md` 同步轉換為 `shot_manifest.json`，再執行 `python3 scripts/validate_scripts.py` 確認零錯誤。
 2. 依照 [safety_qa_reviewer.md](prompts/safety_qa_reviewer.md) 執行交通安全與適齡審查；確認判定為 `PASS` 後，方可將 `script.md` 的 `status` 更新為 `approved`。
-3. （規劃中）執行自動化產製管線，輸出至 `04_output/`：
+3. 透過 [build_video_pipeline.py](scripts/build_video_pipeline.py) 執行混合產製管線，輸出至 `04_output/`：
 
    ```bash
-   python3 scripts/build_video_pipeline.py --manifest 02_scripts/01_crosswalk_stop_look_listen/shot_manifest.json
+   # 1) 免費匯出 Google Flow 逐鏡貼上清單（善用 Google AI Pro 每月 1,000 點）
+   python3 scripts/build_video_pipeline.py --manifest 02_scripts/01_crosswalk_stop_look_listen/shot_manifest.json --stage export-flow
+
+   # 2) 產出 SRT 字幕檔
+   python3 scripts/build_video_pipeline.py --manifest 02_scripts/01_crosswalk_stop_look_listen/shot_manifest.json --stage subtitles
+
+   # 3) 呼叫 AI Studio Gemini TTS 批次生成台灣中文配音（先加 --dry-run 預覽）
+   pip3 install -r requirements.txt
+   cp .env.example .env   # 填入 GEMINI_API_KEY
+   python3 scripts/build_video_pipeline.py --manifest 02_scripts/01_crosswalk_stop_look_listen/shot_manifest.json --stage tts --dry-run
+
+   # 4) 選用：Veo API 成本試算（預設不自動扣費）
+   python3 scripts/build_video_pipeline.py --manifest 02_scripts/01_crosswalk_stop_look_listen/shot_manifest.json --stage video --dry-run
+
+   # 5) 本機 FFmpeg 合成最終成片（需先安裝 ffmpeg，如 `brew install ffmpeg`）
+   python3 scripts/build_video_pipeline.py --manifest 02_scripts/01_crosswalk_stop_look_listen/shot_manifest.json --stage assemble --dry-run
    ```
 
 ---

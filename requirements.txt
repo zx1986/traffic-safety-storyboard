@@ -1,0 +1,2 @@
+# Required only for API stages (--stage tts / --stage video)
+google-genai>=1.0.0

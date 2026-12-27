@@ -5,7 +5,7 @@ target_age: "5-9"
 duration_sec: 80
 aspect_ratio: "16:9"
 style_preset: "3d-pixar-taiwan-street"
-status: "draft"
+status: "approved"
 ---
 
 # EP01《小小安全偵探：過馬路停看聽》
